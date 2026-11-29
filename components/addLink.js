@@ -9,16 +9,16 @@ const addLinkComponent = () => {
             <h2>Agregar un nuevo Recurso para la comunidad</h2>
             <form id="link-form">
                 <label for="title">Titulo:</label><br>
-                <input type="text" id="title" placeholder="Titulo del recurso" maxlength="30" required><br>
+                <input type="text" id="title" placeholder="Titulo del recurso" required><br>
                 
                 <label for="url">Enlace:</label><br>
-                <input type="text" id="url" placeholder="Ej: https://.." maxlength="50" required><br>
+                <input type="text" id="url" placeholder="Ej: https://.." required><br>
                 
                 <label for="description">Descripcion:</label><br>
-                <textarea id="description" placeholder="Descripcion breve" maxlength="40" required></textarea><br>
+                <textarea id="description" placeholder="Descripcion breve" required></textarea><br>
 
                 <label for="tag">Categoria:</label><br>
-                <input type="text" id="tag" placeholder="Ej: JavaScript" maxlength="20" required><br>
+                <input type="text" id="tag" placeholder="Ej: JavaScript" required><br>
 
                 <button type="submit" id="btn-submit">Guardar</button>
                 
@@ -44,7 +44,7 @@ const captureClicksAddLink = () => {
 
             if (result) {
                 alert("Recurso agregado con exito")
-                container.reset();
+                if (container.isConnected) initViewSearch();
     
             } else {
                 alert("Hubo un error al guardar el recurso")
