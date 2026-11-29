@@ -1,5 +1,5 @@
 import { initViewSearch } from "./search-results.js";
-import { updateLinkById } from "../api/api.js";
+import { getLinkDetailsById, updateLinkById } from "../api/api.js";
 
 const updateComponent = () => {
     return `
@@ -8,13 +8,13 @@ const updateComponent = () => {
             <h2>Ingresa los nuevos datos</h2>
             <form id="newlink-form">
                 <label for="title">Titulo:</label><br>
-                <input type="text" id="title" placeholder="Nuevo titulo del recurso" maxlength="30" required><br>
+                <input type="text" id="title" placeholder="Nuevo titulo del recurso" required><br>
                 
                 <label for="url">Enlace:</label><br>
-                <input type="text" id="url" placeholder="Nuevo enlace, Ej: https://.." maxlength="50" required><br>
+                <input type="text" id="url" placeholder="Nuevo enlace, Ej: https://.." required><br>
                 
                 <label for="description">Descripcion:</label><br>
-                <textarea id="description"  placeholder="Descripcion breve" maxlength="40" required></textarea><br>
+                <textarea id="description"  placeholder="Descripcion breve" required></textarea><br>
 
                 <button type="submit" id="btn-submit">Guardar</button>
                 
@@ -40,7 +40,7 @@ const captureClicksUpdate = (id) => {
 
             if (result) {
                 alert("Recurso actualizado con exito")
-                container.reset(); // vacia los inputs.
+                if (container.isConnected) initViewSearch();
     
             } else {
                 alert("Hubo un error al actualizar el recurso")
@@ -67,8 +67,21 @@ const initViewUpdate = async (id) => {
         const app = document.getElementById('app'); // obtenemos el contenedor donde insertaremos nuestros componentes
         app.innerHTML =  updateComponent(); // Inyectamos nuestro componente base
     
-        captureClicksUpdate(idUpdate);
         captureClicksBack();
+        const view = app.querySelector('#update-container');
+        const form = view.querySelector('#newlink-form');
+        form.querySelectorAll('input, textarea, button').forEach(el => el.disabled = true);
+        const link = await getLinkDetailsById(idUpdate);
+        if (!view.isConnected) return;
+        if (!link) {
+            form.insertAdjacentHTML('beforebegin', '<p class="error-message">No se pudieron cargar los datos del enlace.</p>');
+            return;
+        }
+        form.querySelector('#title').value = link.title;
+        form.querySelector('#url').value = link.url;
+        form.querySelector('#description').value = link.description;
+        form.querySelectorAll('input, textarea, button').forEach(el => el.disabled = false);
+        captureClicksUpdate(idUpdate);
 
     } catch (error) {
         console.error("Hubo un problema: ", error.message);
