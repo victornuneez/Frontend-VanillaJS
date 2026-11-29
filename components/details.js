@@ -1,5 +1,6 @@
 import { initViewSearch } from './search-results.js'
 import { initViewUpdate } from './update.js';
+import { escapeHTML } from './escapeHTML.js';
 import { getLinkDetailsById, addCommentById, deleteLinkById, voteLinkByid } from '../api/api.js';
 
 // Funcion que genera la estructura base del componente de detalles
@@ -19,11 +20,11 @@ const detailsComponent = () => {
 // Funcion auxiliar que crea y devuelve la lista de comentarios que tiene cada enlace.
 const displayComments = (comments) => {
     if(comments.length === 0) {
-        return [];
+        return '<p class="status-message">Todavía no hay comentarios.</p>';
     }
 
     const result = comments.map(comment => `
-        <p>${comment}</p>
+        <p>${escapeHTML(comment)}</p>
         `).join('');
 
     return result;
@@ -34,24 +35,25 @@ const renderDetails = (link) => {
     const container = document.getElementById('details-container');
 
     if(!link) {
-        container.innerHTML = "<p>No se encontraron informacion detallada sobre este enlace"
+        container.innerHTML = '<p class="error-message">No se pudieron cargar los detalles del enlace.</p>';
+        return;
     }
 
     const detailHTML = `
         <div class="see-more-card">
-            <h3>${link.title}</h3>
-            <p>Description: ${link.description}</p>
-            <p>Enlace: ${link.url}</p>
+            <h3>${escapeHTML(link.title)}</h3>
+            <p>Descripción: ${escapeHTML(link.description)}</p>
+            <p>Enlace: ${escapeHTML(link.url)}</p>
             <div class="actions">
-                <button class="btn-vote" data-id="${link._id}">
-                    Votar ${link.vote}
+                <button class="btn-vote" data-id="${escapeHTML(link._id)}">
+                    Votar ${escapeHTML(link.vote)}
                 </button>
 
-                <button class="btn-update" data-id="${link._id}">
+                <button class="btn-update" data-id="${escapeHTML(link._id)}">
                     Editar 
                 </button> 
 
-                <button class="btn-delete" data-id="${link._id}">
+                <button class="btn-delete" data-id="${escapeHTML(link._id)}">
                     Eliminar 
                 </button>
             </div>
@@ -59,10 +61,11 @@ const renderDetails = (link) => {
             <div class="comments-section">
                 <h4>Comentarios</h4>
                 <div id="comments-list">
-                    ${displayComments(link.comments)}
+                    ${displayComments(link.comments ?? [])}
                 </div>
-                <textarea id="comment-text" placeholder="Escribe un comentario"></textarea>
-                <button class="btn-comment" data-id="${link._id}">Enviar comentario</button>
+                <label for="comment-text">Nuevo comentario</label>
+                <textarea maxlength="100" id="comment-text" placeholder="Escribe un comentario"></textarea>
+                <button class="btn-comment" data-id="${escapeHTML(link._id)}">Enviar comentario</button>
             </div>
         </div>
         `;
@@ -93,24 +96,24 @@ const captureClicksDetails = () => {
             const id = event.target.dataset.id
             
             const updateVote = await voteLinkByid(id);
+            if (!container.isConnected) return;
+            if (!updateVote) { alert("No se pudo registrar el voto."); return; }
             event.target.textContent = `Votar ${updateVote.vote}`
         }
 
         if (event.target.classList.contains('btn-comment')) {
             const id = event.target.dataset.id;
-            const text = document.getElementById('comment-text').value;
+            const text = container.querySelector('#comment-text').value.trim();
+            if (!text) return;
             
             const updateComment = await addCommentById(id, text);
-            const lastComment = updateComment.comments.at(-1); // Toma de la lista de comentarios el ultimo comentario agregado. 
-            
-            // insertamos el ultimo comentario agregado en la lista de comentarios.
-            // Solo actualizamos el comentario agregado en el DOM.
-            const list = document.getElementById('comments-list');
-            list.insertAdjacentHTML('beforeend', `<p>${lastComment}</p>`);
-            
-            // Limpia el texto del comentario agregado en el formulario.
-            const textarea = document.getElementById('comment-text');
-            textarea.value= '';
+            if (!container.isConnected) return;
+            if (!updateComment || !Array.isArray(updateComment.comments)) {
+                alert("No se pudo guardar el comentario.");
+                return;
+            }
+            container.querySelector('#comments-list').innerHTML = displayComments(updateComment.comments);
+            container.querySelector('#comment-text').value = '';
         }
     });
 };
@@ -123,6 +126,7 @@ const captureClickDelete = () => {
             const id = event.target.dataset.id;
             const result = await deleteLinkById(id);
 
+            if (!container.isConnected) return;
             if(result) {
                 alert('Recurso eliminado correctamente')
                 initViewSearch();
@@ -156,16 +160,17 @@ const initViewDetail = async (linkID) => {
         const app = document.getElementById('app'); // obtenemos el contenedor donde insertaremos nuestros componentes
         app.innerHTML = detailsComponent();  // Inyectamos nuestro componente base
     
+        const view = app.querySelector('#information-link');
+        captureClicksBack();
+        view.querySelector('#details-container').innerHTML = '<p class="status-message">Cargando...</p>';
         // funcion que debe obtener toda la informacion de un link por medio de su ID.
         const link = await getLinkDetailsById(linkID);
 
-        if(!link) {
-            throw new Error('Error al obtener los detalles');
-        }
+        if (!view.isConnected) return;
+        if (!link) { renderDetails(null); return; }
         
         renderDetails(link); // renderizar la informacion detallada del item seleccionado
         captureClicksDetails();
-        captureClicksBack();
         captureClickDelete();
         captureClicksUpdate();
     } catch (error) {
