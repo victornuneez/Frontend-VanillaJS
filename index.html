@@ -13,6 +13,7 @@
             <div><h1>Mis enlaces</h1><p>Organizador de recursos · Vanilla JS</p></div>
         </header>
     <!--Contenedor de las vistas-->
+    <p id="demo-notice" class="status-message" hidden>Demo pública: los datos son compartidos. No ingreses información personal. La primera conexión puede tardar alrededor de un minuto si el servidor está en reposo.</p>
     <main id="app">
 
     </main>
@@ -23,5 +24,10 @@
     </div>
     
     <script type="module" src="./components/search-results.js"></script>
+    <script type="module">
+        if (location.hostname === "victornuneez.github.io") {
+            document.getElementById("demo-notice").hidden = false;
+        }
+    </script>
 </body>
 </html>

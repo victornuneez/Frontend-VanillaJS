@@ -101,7 +101,7 @@ URL base del backend: `http://localhost:3000`.
 | `addCommentById(id, text)` | PATCH | `/api/comment/:id` |
 | `deleteLinkById(id)` | DELETE | `/api/delete/:id` |
 
-El frontend envía JSON en las operaciones que requieren un cuerpo y utiliza las respuestas de la API para actualizar las vistas. Si el backend utiliza otra dirección o puerto, se deben ajustar las URL de las peticiones en `api/api.js`.
+El frontend envía JSON en las operaciones que requieren un cuerpo y utiliza las respuestas de la API para actualizar las vistas. La URL base se selecciona en `api/api.js`: en GitHub Pages se utiliza la API pública de Render y en local se conserva http://localhost:3000.
 
 ## Interfaz
 
@@ -158,7 +158,15 @@ Utilizar recursos de prueba para evitar eliminar datos que se quieran conservar.
 
 ## Alcance
 
-Proyecto académico de ejecución local. Depende del backend y de MongoDB para almacenar datos. No incorpora autenticación propia, almacenamiento local alternativo ni un proceso de compilación. Las comprobaciones anteriores son manuales, no una suite automatizada.
+Proyecto académico con ejecución local y configuración de publicación web. Depende del backend y de MongoDB para almacenar datos. No incorpora autenticación propia, almacenamiento local alternativo ni un proceso de compilación. Las comprobaciones anteriores son manuales, no una suite automatizada.
+
+## GitHub Pages
+
+URL prevista: https://victornuneez.github.io/Frontend-VanillaJS/ (disponible tras un despliegue exitoso).
+
+El workflow `.github/workflows/pages.yml` publica directamente los archivos HTML, CSS y módulos JavaScript desde main. Activar GitHub Actions en Settings > Pages antes de integrar el cambio. No requiere compilación.
+
+La versión pública consume https://linkvault-api-v1ok.onrender.com y comparte los datos de demostración con Frontend-React. No introducir información personal. El servidor gratuito puede entrar en reposo y tardar alrededor de un minuto al iniciar.
 
 ## Autor
 

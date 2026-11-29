@@ -1,7 +1,12 @@
+// En GitHub Pages usamos la API pública; en desarrollo conservamos localhost.
+const API_URL = location.hostname === 'victornuneez.github.io'
+    ? 'https://linkvault-api-v1ok.onrender.com'
+    : 'http://localhost:3000';
+
 // Funcion que obtiene todas las etiquetas de la DB(backend)
 const getTags = async () => {
     try {
-        const response = await fetch('http://localhost:3000/app/tags'); 
+        const response = await fetch(`${API_URL}/app/tags`); 
         // fetch no lanza un error automaticamente solo por un codigo de estado malo, entonces forzamos el error en el caso en que haya un error.
         if(!response.ok) { 
             throw new Error('Error al obtener las etiquetas');
@@ -22,10 +27,10 @@ const getLinksByTag = async(tagID) => {
     
     try {
         if(tagID !== "Todos") {
-            url = `http://localhost:3000/app/links?id=${tagID}`; 
+            url = `${API_URL}/app/links?id=${tagID}`; 
         
         }else {
-            url = 'http://localhost:3000/app/links' 
+            url = `${API_URL}/app/links` 
         }
 
         const response = await fetch(url);
@@ -42,7 +47,7 @@ const getLinksByTag = async(tagID) => {
 // Funcion que obtiene todos los detalles del enlace indicado por el usuario
 const getLinkDetailsById = async (linkID) => {
     try {
-        const response = await fetch(`http://localhost:3000/app/details/${linkID}`);
+        const response = await fetch(`${API_URL}/app/details/${linkID}`);
         if(!response.ok) {
             throw new Error('Hubo un error al obtener los detalles del link');
         }
@@ -59,7 +64,7 @@ const getLinkDetailsById = async (linkID) => {
 // Funcion auxiliar para votar un enlace, usando la API
 const voteLinkByid = async (id) => {
     try {        
-        const response = await fetch(`http://localhost:3000/api/vote/${id}`, { method:'PATCH' });
+        const response = await fetch(`${API_URL}/api/vote/${id}`, { method:'PATCH' });
         if(!response.ok) throw new Error('Hubo un problema al votar');
 
         const updatedVote = await response.json();
@@ -77,7 +82,7 @@ const addCommentById = async (id, text) => {
             throw new Error('Hubo un problema, falta el id o el texto')
         }
 
-        const response = await fetch(`http://localhost:3000/api/comment/${id}`, {
+        const response = await fetch(`${API_URL}/api/comment/${id}`, {
             method: 'PATCH',
             headers: {
                 'Content-Type': 'application/json'
@@ -97,7 +102,7 @@ const addCommentById = async (id, text) => {
 
 const deleteLinkById = async(id) => {
     try {
-        const response = await fetch(`http://localhost:3000/api/delete/${id}`, { method: "DELETE" });
+        const response = await fetch(`${API_URL}/api/delete/${id}`, { method: "DELETE" });
         if(!response.ok) throw new Error('Hubo un error en la operacion');
         
         const itemDelete = await response.json();
@@ -111,7 +116,7 @@ const deleteLinkById = async(id) => {
 
 const updateLinkById = async (id, title, url, description) => {
     try {
-        const response = await fetch(`http://localhost:3000/api/update/${id}`, {
+        const response = await fetch(`${API_URL}/api/update/${id}`, {
             method: 'PUT',
             headers: {
                 'Content-type' : 'application/json'
@@ -131,7 +136,7 @@ const updateLinkById = async (id, title, url, description) => {
 // Funcion auxiliar para enviar los datos del nuevo recurso al backend
 const saveLink = async (title, url, description, tag) => {
     try {
-        const response = await fetch(`http://localhost:3000/api/create`, {
+        const response = await fetch(`${API_URL}/api/create`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
