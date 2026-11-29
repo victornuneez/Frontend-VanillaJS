@@ -1,6 +1,6 @@
 import { initViewDetail } from "./details.js";
 import { initViewAddLink } from "./addLink.js"; 
-import { initViewUpdate } from "./update.js";
+import { escapeHTML } from "./escapeHTML.js";
 import { getTags, getLinksByTag } from "../api/api.js";
 
 // Funcion que genera la estructura de filtrado y la lista de resultados
@@ -10,15 +10,12 @@ const searchComponent = () => {
         <div id="tags-filter">
             <!--Aca se inyectan las etiquetas dinamicamente-->
         </div>
-        <div id="results-list">
-            <ol>
-                <!--Aca se mostraran los links filtrados-->
-            </ol>
-        </div>
-
         <div id="btn-create">
-            <h2>Añadir Enlaces</h2>
-            <button class="derived-create">Crear recurso</button> 
+            <h2>Mis enlaces</h2>
+            <button class="derived-create">+ Crear enlace</button>
+        </div>
+        <div id="results-list" aria-live="polite">
+            <p class="status-message">Cargando enlaces...</p>
         </div>
     </div>
     `;
@@ -32,15 +29,15 @@ const renderTags = (tags) => {
     // Usamos atributos personalizados 
     const buttons = tags.map(tag => `
         <button 
-            class="tag-button" 
-            data-id="${tag._id}"
-            data-name="${tag.name}">
-            ${tag.name}
+            class="tag-button" aria-pressed="false"
+            data-id="${escapeHTML(tag._id)}"
+            data-name="${escapeHTML(tag.name)}">
+            ${escapeHTML(tag.name)}
         </button>
         `).join('');
 
     tagsContainer.innerHTML = `
-    <button class="tag-button" data-id="Todos" data-name="Todos">Todos</button>
+    <button class="tag-button" aria-pressed="true" data-id="Todos" data-name="Todos">Todos</button>
     ${buttons}
     `;
 };
@@ -55,13 +52,25 @@ const captureClicksTags = () => {
         if (event.target.classList.contains('tag-button')) {
             const tagID = event.target.dataset.id;
             
-            const links = await getLinksByTag(tagID);
-            renderResults(links);
+            container.querySelectorAll('.tag-button').forEach(button => {
+                button.setAttribute('aria-pressed', String(button === event.target));
+            });
+            await loadLinks(tagID, container.closest('#search-container'));
         }
         
     })
 };
 
+
+// Evita que una respuesta anterior sobrescriba un filtro mas reciente.
+let requestVersion = 0;
+const loadLinks = async (tagID, view) => {
+    if (!view?.isConnected) return;
+    const version = ++requestVersion;
+    view.querySelector('#results-list').innerHTML = '<p class="status-message">Cargando enlaces...</p>';
+    const links = await getLinksByTag(tagID);
+    if (view.isConnected && version === requestVersion) renderResults(links);
+};
 
 // Funcion que renderiza los resultados
 const renderResults = (links) => {
@@ -69,17 +78,22 @@ const renderResults = (links) => {
 
     resultsContainer.innerHTML= ""; // limpiamos el contenedor
 
+    if (!Array.isArray(links)) {
+        resultsContainer.innerHTML = '<p class="error-message">No se pudieron cargar los enlaces. Comprobá la conexión con la API.</p>';
+        return;
+    }
+
     if(links.length === 0) {
-        resultsContainer.innerHTML = '<p>No hay resultados para esta categoria</p>';
+        resultsContainer.innerHTML = '<p class="status-message">No hay enlaces en esta categoría.</p>';
         return;
     }
 
     const linksHTML = links.map(link => `
         <div class="link-card">
-                <h3>${link.title}</h3>
-                <p>${link.description}</p>
-                <button class="btn-details" data-id="${link._id}">
-                    Ver mas 
+                <h3>${escapeHTML(link.title)}</h3>
+                <p>${escapeHTML(link.description)}</p>
+                <button class="btn-details" data-id="${escapeHTML(link._id)}">
+                    Ver más 
                 </button>
         </div>
         `).join('');    // EL BOTON VER MAS ES EL EVENTO QUE DEBEMOS CAPTURAR PARA RENDERIZAR LA VISTA DE DETALLES DEL ARCHIVO DE DETAILS.JS
@@ -128,15 +142,15 @@ const initViewSearch = async () => {
         captureClicksSeeMore();
         captureClicksaddLink();
     
+        const view = app.querySelector('#search-container');
         const tags = await getTags();
-        if (!tags) {
-            throw new Error('Error al obtener las etiquetas');
+        if (!view.isConnected) return;
+        if (Array.isArray(tags)) {
+            renderTags(tags);
+        } else {
+            view.querySelector('#tags-filter').innerHTML = '<p class="error-message">No se pudieron cargar las categorías.</p>';
         }
-        
-        renderTags(tags);
-
-        const links = await getLinksByTag("Todos");
-        renderResults(links);
+        await loadLinks("Todos", view);
 
     } catch (error) {
         console.error("Hubo un problema: ", error.message);
