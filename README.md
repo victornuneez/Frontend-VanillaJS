@@ -1,5 +1,9 @@
 # Frontend-VanillaJS | Organizador de enlaces
 
+**[▶ Probar demo web](https://victornuneez.github.io/Frontend-VanillaJS/)** · [Ver backend de la API](https://github.com/victornuneez/API-REST)
+
+> Demo apta para abrir desde el navegador del celular. Comparte datos de prueba con la versión React; la API alojada en Render puede tardar en responder al primer acceso.
+
 Aplicación web de una sola página (SPA) desarrollada con HTML, CSS y JavaScript puro. Permite organizar recursos y enlaces por categorías, consultar sus detalles y realizar operaciones de creación, edición, eliminación, votación y comentarios.
 
 Proyecto académico orientado a practicar la manipulación del DOM, los módulos ES, la programación asíncrona y la integración de una interfaz web con una API REST, sin utilizar frameworks frontend.
